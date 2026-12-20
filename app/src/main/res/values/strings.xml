@@ -1,3 +1,47 @@
 <resources>
-    <string name="app_name">counter</string>
+    <string name="app_name">Polybag Counter</string>
+    <string name="app_title">Kalkulator Polybag</string>
+    <string name="app_subtitle">Hitung kebutuhan bibit per bedengan dengan cepat dan akurat.</string>
+
+    <string name="mode_label">Mode perhitungan</string>
+    <string name="mode_same">Ukuran sama</string>
+    <string name="mode_custom">Ukuran beda-beda</string>
+
+    <string name="section_input">Ukuran bedengan</string>
+    <string name="label_rows">Jumlah baris</string>
+    <string name="label_columns">Polybag per baris</string>
+    <string name="label_beds">Jumlah bedengan</string>
+
+    <string name="total_per_bed">Per bedengan</string>
+    <string name="grand_total">Total kebutuhan bibit</string>
+    <string name="polybag_unit">polybag</string>
+
+    <string name="reset">Atur ulang</string>
+    <string name="add_bed">Tambah bedengan</string>
+
+    <string name="custom_beds_title">Daftar bedengan</string>
+    <string name="custom_beds_desc">Isi ukuran tiap bedengan jika jumlah baris/kolomnya berbeda.</string>
+    <string name="bed_name">Bedengan %1$d</string>
+    <string name="remove">Hapus bedengan</string>
+    <string name="bed_total_format">%1$s polybag</string>
+    <string name="summary_format">%1$s baris × %2$s polybag</string>
+
+    <string name="empty_custom_beds">Belum ada data bedengan.\nTambahkan bedengan untuk mulai menghitung.</string>
+    <string name="same_mode_note">Gunakan mode ini jika semua bedengan memiliki ukuran yang sama.</string>
+    <string name="custom_mode_note">Isi ukuran tiap bedengan. Total akan dijumlahkan otomatis.</string>
+
+    <string name="result_hint_same">Dihitung dari ukuran per bedengan × jumlah bedengan.</string>
+    <string name="result_hint_same_detail">Dihitung dari ukuran per bedengan × %1$s bedengan.</string>
+    <string name="result_hint_custom">Dihitung dari total seluruh bedengan yang diisi.</string>
+    <string name="result_hint_custom_empty">Tambahkan bedengan untuk mulai menghitung.</string>
+    <string name="result_hint_custom_unfilled">Isi baris dan polybag pada bedengan untuk melihat total.</string>
+
+    <string name="beds_count_label">bedengan</string>
+    <string name="total_custom_beds">%1$d bedengan</string>
+    <string name="custom_total_label">Bedengan terisi</string>
+    <string name="custom_total_sub">Total item pada daftar</string>
+    <string name="per_bed_short">Per bedengan</string>
+    <string name="filled_beds_count">%1$d / %2$d terisi</string>
+    <string name="summary_custom">%1$d bedengan terisi</string>
+    <string name="summary_custom_detail">%1$d dari %2$d bedengan terisi</string>
 </resources>
