@@ -14,8 +14,10 @@
 
     <TextView
         android:id="@+id/tvPosition"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center"
+        android:minLines="1"
         android:textColor="@color/text_secondary"
         android:textSize="14sp" />
 

@@ -45,7 +45,7 @@ class ReportFragment : NurseryFragment(R.layout.fragment_report) {
             R.string.report_breakdown, Formats.number(stock.initial), Formats.number(stock.incoming),
             Formats.number(stock.outgoing), Formats.number(stock.dead), Formats.percent(stock.survivalRate)
         )
-        val columns = listOf(R.string.column_initial, R.string.type_in, R.string.type_out, R.string.type_dead, R.string.column_remaining)
+        val columns = listOf(R.string.column_remaining, R.string.column_initial, R.string.type_in, R.string.type_out, R.string.type_dead)
         fill(R.id.tableAreas, listOf(R.string.label_area) + columns, report.perArea.map { listOf(it.area.name) + cells(it.stock) })
         fill(R.id.tableSpecies, listOf(R.string.label_species) + columns, report.perSpecies.map {
             listOf(it.species.ifEmpty { getString(R.string.species_unknown) }) + cells(it.stock)
@@ -53,12 +53,13 @@ class ReportFragment : NurseryFragment(R.layout.fragment_report) {
         fill(
             R.id.tableMonths,
             listOf(R.string.column_month, R.string.type_in, R.string.type_out, R.string.type_dead),
-            report.perMonth.map { listOf(it.month) + cells(it.stock).subList(1, 4) }
+            report.perMonth.map { listOf(it.month) + cells(it.stock).takeLast(3) }
         )
     }
 
+    /** The remaining stock comes first, so it is visible without scrolling on a phone. */
     private fun cells(stock: Stock) =
-        listOf(stock.initial, stock.incoming, stock.outgoing, stock.dead, stock.remaining).map(Formats::number)
+        listOf(stock.remaining, stock.initial, stock.incoming, stock.outgoing, stock.dead).map(Formats::number)
 
     private fun fill(tableId: Int, header: List<Int>, rows: List<List<String>>) {
         val table = requireView().findViewById<TableLayout>(tableId)

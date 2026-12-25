@@ -3,9 +3,13 @@ package com.arboy.counter
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commitNow
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigation.NavigationBarView
 
 /** Hosts the four main screens: bottom navigation on phones, a side rail on tablets. */
@@ -27,6 +31,7 @@ class MainActivity : AppCompatActivity() {
             show(it.itemId)
             true
         }
+        if (nav is BottomNavigationView) hideWhileTyping(nav)
         if (savedInstanceState == null) {
             show(R.id.nav_calculator)
             if (!IntroActivity.wasSeen(this)) startActivity(Intent(this, IntroActivity::class.java))
@@ -36,6 +41,14 @@ class MainActivity : AppCompatActivity() {
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
         super.onRestoreInstanceState(savedInstanceState)
         show(findViewById<NavigationBarView>(R.id.nav).selectedItemId)
+    }
+
+    /** The keyboard would push the bottom navigation up and cover the form. */
+    private fun hideWhileTyping(nav: BottomNavigationView) {
+        ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { view, insets ->
+            nav.isVisible = !insets.isVisible(WindowInsetsCompat.Type.ime())
+            ViewCompat.onApplyWindowInsets(view, insets)
+        }
     }
 
     /** Hides instead of replacing, so a half-filled form survives a tab change. */

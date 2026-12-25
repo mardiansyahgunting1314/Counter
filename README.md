@@ -6,6 +6,10 @@ Made by **Mardiansyah Gunting**.
 
 **[Download the latest APK](https://github.com/mardiansyahgunting1314/Counter/releases/latest)**
 
+![Calculator, areas and records on a phone](docs/phone.png)
+
+![Areas on a tablet](docs/tablet.png)
+
 ## Features
 
 | Screen | What it does |
@@ -54,6 +58,12 @@ You need JDK 17 and Android SDK 33.
 
 ```bash
 ./gradlew testDebugUnitTest assembleRelease
+```
+
+The tests in `app/src/androidTest` need an emulator or a test device, because running them removes the app and its data afterwards:
+
+```bash
+./gradlew connectedDebugAndroidTest
 ```
 
 The APK is written to `app/build/outputs/apk/release/`. Release builds are signed with the debug key of the computer that builds them. An APK built on another computer cannot update an installed release.

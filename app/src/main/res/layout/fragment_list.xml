@@ -67,6 +67,7 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="20dp"
         android:backgroundTint="@color/green_800"
+        android:text="@string/add_area"
         android:textAllCaps="false"
         android:textColor="@color/white"
         app:icon="@drawable/ic_add"
