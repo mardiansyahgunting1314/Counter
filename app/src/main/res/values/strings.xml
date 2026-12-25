@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">Polybag Counter</string>
-    <string name="app_title">Kalkulator Polybag</string>
-    <string name="app_subtitle">Hitung kebutuhan bibit per bedengan dengan cepat dan akurat.</string>
 
     <string name="mode_label">Mode perhitungan</string>
     <string name="mode_same">Ukuran sama</string>
@@ -39,9 +37,107 @@
     <string name="beds_count_label">bedengan</string>
     <string name="total_custom_beds">%1$d bedengan</string>
     <string name="custom_total_label">Bedengan terisi</string>
-    <string name="custom_total_sub">Total item pada daftar</string>
-    <string name="per_bed_short">Per bedengan</string>
     <string name="filled_beds_count">%1$d / %2$d terisi</string>
-    <string name="summary_custom">%1$d bedengan terisi</string>
-    <string name="summary_custom_detail">%1$d dari %2$d bedengan terisi</string>
+
+    <string name="nav_calculator">Hitung</string>
+    <string name="nav_areas">Area</string>
+    <string name="nav_movements">Catatan</string>
+    <string name="nav_report">Laporan</string>
+    <string name="save">Simpan</string>
+    <string name="cancel">Batal</string>
+    <string name="delete">Hapus</string>
+    <string name="back">Kembali</string>
+
+    <string name="save_as_area">Simpan sebagai area</string>
+    <string name="calculator_empty">Isi ukuran bedengan dulu sebelum menyimpan.</string>
+
+    <string name="add_area">Tambah area</string>
+    <string name="edit_area">Ubah area</string>
+    <string name="delete_area">Hapus area</string>
+    <string name="delete_area_message">“%1$s” dan %2$d catatan bibitnya akan dihapus permanen.</string>
+    <string name="label_area_name">Nama area, misalnya Blok A</string>
+    <string name="label_species">Jenis bibit</string>
+    <string name="label_note">Catatan (opsional)</string>
+    <string name="bed_groups_title">Bedengan di area ini</string>
+    <string name="bed_groups_desc">Satu baris isian untuk setiap ukuran bedengan.</string>
+    <string name="short_rows">Baris</string>
+    <string name="short_columns">Per baris</string>
+    <string name="short_beds">Bedengan</string>
+    <string name="add_bed_size">Tambah ukuran bedengan</string>
+    <string name="area_saved">Area disimpan</string>
+    <string name="error_name_required">Isi nama area</string>
+    <string name="error_name_taken">Nama ini sudah dipakai area lain</string>
+    <string name="error_beds_required">Isi minimal satu ukuran bedengan. Lengkapi atau hapus baris yang belum lengkap.</string>
+    <string name="error_area_stock">Jumlah bibit terlalu kecil: sudah lebih banyak yang keluar atau mati dari area ini.</string>
+    <string name="discard_title">Buang perubahan?</string>
+    <string name="discard_message">Perubahan pada area ini belum disimpan.</string>
+    <string name="discard">Buang</string>
+    <string name="areas_empty">Belum ada area.\nTambahkan area, lalu isi ukuran bedengannya.</string>
+    <string name="areas_summary">%1$s area · sisa %2$s bibit</string>
+    <string name="area_beds">%1$s · %2$s bedengan</string>
+    <string name="species_unknown">Tanpa jenis</string>
+    <string name="area_remaining">Sisa %1$s bibit</string>
+    <string name="area_detail">Awal %1$s · Masuk %2$s · Keluar %3$s · Mati %4$s</string>
+
+    <string name="record_movement">Catat bibit</string>
+    <string name="edit_movement">Ubah catatan</string>
+    <string name="type_all">Semua</string>
+    <string name="type_out">Keluar</string>
+    <string name="type_in">Masuk</string>
+    <string name="type_dead">Mati</string>
+    <string name="label_area">Area</string>
+    <string name="label_quantity">Jumlah bibit</string>
+    <string name="label_date">Tanggal</string>
+    <string name="label_party_out">Tujuan (opsional)</string>
+    <string name="label_party_in">Asal (opsional)</string>
+    <string name="label_party_dead">Penyebab (opsional)</string>
+    <string name="stock_available">Tersedia %1$s bibit</string>
+    <string name="error_area_required">Pilih area</string>
+    <string name="error_quantity">Isi jumlah lebih dari 0</string>
+    <string name="error_not_enough">Stok area ini tidak cukup</string>
+    <string name="error_delete_incoming">Tidak bisa dihapus: bibit masuk ini sudah keluar atau mati.</string>
+    <string name="delete_movement_message">Hapus catatan ini secara permanen?</string>
+    <string name="movements_need_area">Tambahkan area dulu, lalu catat bibitnya.</string>
+    <string name="movements_empty">Belum ada catatan.\nCatat bibit yang keluar, masuk, atau mati di sini.</string>
+    <string name="movements_summary">Keluar %1$s · Masuk %2$s · Mati %3$s</string>
+
+    <string name="remaining_total">Sisa bibit di nursery</string>
+    <string name="report_breakdown">Stok awal: %1$s\nMasuk: %2$s\nKeluar: %3$s\nMati/rusak: %4$s\nTingkat hidup: %5$s</string>
+    <string name="report_area">Per area</string>
+    <string name="report_species">Per jenis bibit</string>
+    <string name="report_month">Per bulan</string>
+    <string name="report_no_data">Belum ada data</string>
+    <string name="column_initial">Awal</string>
+    <string name="column_remaining">Sisa</string>
+    <string name="column_month">Bulan</string>
+    <string name="export_title">Ekspor ke Excel</string>
+    <string name="export_desc">Berisi ringkasan, data per area, bedengan, catatan bibit, jenis, dan bulan.</string>
+    <string name="export_save">Simpan file Excel</string>
+    <string name="export_share">Bagikan file Excel</string>
+    <string name="export_done">File Excel tersimpan</string>
+    <string name="export_failed">File Excel gagal dibuat. Coba lokasi lain.</string>
+    <string name="export_empty">Belum ada area untuk diekspor.</string>
+
+    <string name="about">Tentang aplikasi</string>
+    <string name="version">Versi %1$s</string>
+    <string name="about_desc">Menghitung polybag per area dan mencatat bibit yang keluar, masuk, dan mati di nursery.</string>
+    <string name="made_by">Dibuat oleh Mardiansyah Gunting</string>
+    <string name="about_license">Aplikasi ini open source dengan lisensi MIT. Siapa pun boleh memakai, mempelajari, dan mengembangkannya.</string>
+    <string name="about_privacy">Aplikasi berjalan tanpa internet. Data tersimpan di perangkat Anda dan bisa ikut cadangan Android jika fitur itu aktif.</string>
+    <string name="view_source">Lihat kode di GitHub</string>
+    <string name="show_intro">Lihat pengantar lagi</string>
+    <string name="no_browser">Tidak ada browser untuk membuka tautan.</string>
+
+    <string name="skip">Lewati</string>
+    <string name="next">Lanjut</string>
+    <string name="start">Mulai</string>
+    <string name="intro_position">%1$d dari %2$d</string>
+    <string name="intro_1_title">Selamat datang di Polybag Counter</string>
+    <string name="intro_1_body">Hitung polybag dan pantau stok bibit nursery dari HP atau tablet, tanpa internet.</string>
+    <string name="intro_2_title">Hitung per area</string>
+    <string name="intro_2_body">Isi ukuran bedengan di setiap area. Totalnya dihitung otomatis.</string>
+    <string name="intro_3_title">Catat bibit</string>
+    <string name="intro_3_body">Catat bibit yang keluar, masuk, atau mati. Sisa stok langsung menyesuaikan.</string>
+    <string name="intro_4_title">Ekspor ke Excel</string>
+    <string name="intro_4_body">Simpan atau bagikan laporan lengkap.\n\nAplikasi open source, dibuat oleh Mardiansyah Gunting.</string>
 </resources>

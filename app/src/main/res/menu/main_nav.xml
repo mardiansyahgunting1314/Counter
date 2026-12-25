@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_calculator"
+        android:icon="@drawable/ic_calculator"
+        android:title="@string/nav_calculator" />
+    <item
+        android:id="@+id/nav_areas"
+        android:icon="@drawable/ic_area"
+        android:title="@string/nav_areas" />
+    <item
+        android:id="@+id/nav_movements"
+        android:icon="@drawable/ic_movement"
+        android:title="@string/nav_movements" />
+    <item
+        android:id="@+id/nav_report"
+        android:icon="@drawable/ic_report"
+        android:title="@string/nav_report" />
+</menu>

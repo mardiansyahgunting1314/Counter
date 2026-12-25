@@ -1,101 +1,90 @@
 # Polybag Counter
 
-A simple, practical Android app for counting polybag seedlings in nursery beds.
+An open source Android app for nurseries. It counts polybag seedlings per area, records the seedlings that leave, arrive or die, and exports everything to Excel. It works offline on phones and tablets. The app itself is in Indonesian.
 
-The app helps farmers and nursery workers calculate how many seedlings they need by entering:
-- number of rows
-- number of polybags per row
-- number of beds (when all beds are the same)
+Made by **Mardiansyah Gunting**.
 
-It also supports **custom bed sizes** when beds are different, so each bed can be calculated separately and summed into one grand total.
+**[Download the latest APK](https://github.com/mardiansyahgunting1314/Counter/releases/latest)**
 
 ## Features
 
-- **Fast calculation**: total per bed and grand total update automatically as you type.
-- **Same-size beds mode**: calculate `rows × polybags per row × number of beds`.
-- **Different-size beds mode**: add multiple beds with their own row/column counts.
-- **Clear summary**: shows the formula and total in an easy-to-read format.
-- **Reset action**: quickly clear inputs and start a new calculation.
-- **Offline & lightweight**: no network access required.
+| Screen | What it does |
+|---|---|
+| **Hitung** | Quick calculator for beds of the same size or of different sizes. The result can be saved as an area. |
+| **Area** | Each area has a name, a species, a note and its beds. The app shows how many seedlings remain in it. |
+| **Catatan** | Records seedlings that went out (*Keluar*), came in (*Masuk*) or died (*Mati*), with date, destination, origin or cause, and a note. |
+| **Laporan** | Totals per area, species and month, the survival rate, and the Excel export. |
 
-## How It Works
+- **Stock check**: a record cannot take out more seedlings than the area has.
+- **Tablet layout**: a side navigation rail, two-pane screens, and lists in two or three columns.
+- **Introduction**: a short guide on first launch. Open it again from *Tentang aplikasi*.
+- **Offline**: the app does not ask for internet permission. Data stays on the device, apart from Android's own backup if it is turned on.
 
-### 1) Same-size beds
-Use the main form when all beds have the same layout:
-- **Jumlah baris**: how many rows in one bed
-- **Polybag per baris**: how many polybags in each row
-- **Jumlah bedengan (sama)**: number of beds with the same size
-
-Formula:
+## How the numbers work
 
 ```text
-Total per bed = rows × polybags per row
-Grand total   = total per bed × number of beds
+Initial stock = sum of (rows × polybags per row × beds) for every bed size in the area
+Remaining     = initial stock + in − out − dead
+Survival rate = 1 − dead ÷ (initial stock + in)
 ```
 
-### 2) Different-size beds
-If beds are not the same size:
-1. Tap **Tambah bedengan**
-2. Fill row and column counts for each bed
-3. The app sums all custom bed totals into the grand total
+## Excel export
 
-When custom bed values are entered, the grand total uses the custom bed list.
+In **Laporan**, choose *Simpan file Excel* to save the file or *Bagikan file Excel* to send it. The `.xlsx` file has six sheets:
 
-## Tech Stack
+| Sheet | Contents |
+|---|---|
+| Ringkasan | Nursery totals |
+| Per Area | Stock of each area, with a total row |
+| Bedengan | Every bed size in every area |
+| Catatan Bibit | Every record |
+| Per Jenis | Totals per species |
+| Per Bulan | In, out and dead per month |
 
-- **Language**: Kotlin
-- **UI**: Android Views + Material Components
-- **Min SDK**: 21
-- **Target/Compile SDK**: 33
-- **Build system**: Gradle (Android Gradle Plugin 7.3.1)
+## Install
 
-## Project Structure
+1. Download the APK from the [latest release](https://github.com/mardiansyahgunting1314/Counter/releases/latest).
+2. Open it on the device, and allow installs from this source if Android asks.
 
-```text
-app/
-  src/main/
-    java/com/arboy/counter/
-      MainActivity.kt          # Screen, input handling and state restore
-      PolybagCalculator.kt     # Input parsing and totals
-      BedSize.kt               # Size of one bed
-      CalculationResults.kt    # Result data classes
-    res/layout/activity_main.xml              # Main screen
-    res/layout/item_bed.xml                   # Custom bed item row
-    res/values/                               # Strings, colors, theme
-```
+Requires Android 5.0 or newer. Uninstalling the app deletes its data, so export to Excel first.
 
-## Getting Started
+## Build
 
-### Prerequisites
-- Android Studio (latest stable recommended)
-- Android SDK 33 installed
-- JDK 11+ (compatible with the project's Gradle/AGP setup)
-
-### Run locally
-1. Clone this repository.
-2. Open the project in Android Studio.
-3. Let Gradle sync finish.
-4. Run the `app` configuration on an emulator or Android device.
-
-### Build from command line
+You need JDK 17 and Android SDK 33.
 
 ```bash
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleRelease
 ```
 
-The debug APK will be generated under:
+The APK is written to `app/build/outputs/apk/release/`. Release builds are signed with the debug key of the computer that builds them. An APK built on another computer cannot update an installed release.
+
+## Project structure
 
 ```text
-app/build/outputs/apk/debug/
+app/src/main/java/com/arboy/counter/
+  MainActivity.kt          Navigation between the four screens
+  CalculatorFragment.kt    Hitung
+  AreasFragment.kt         Area
+  AreaEditorActivity.kt    Form for one area
+  MovementsFragment.kt     Catatan
+  MovementDialog.kt        Form for one record
+  ReportFragment.kt        Laporan and export
+  NurseryStore.kt          SQLite database and stock checks
+  NurseryReport.kt         Totals per area, species and month
+  NurseryExport.kt         Contents of the Excel sheets
+  XlsxWriter.kt            Writes the .xlsx file
+app/src/main/res/
+  layout/                  Phone layouts and shared parts
+  layout-sw600dp/          Tablet navigation
+  layout-w720dp/           Two-pane screens
 ```
 
-## Notes
+Built with Kotlin, Android Views and Material Components. Min SDK 21, target SDK 33.
 
-- Input values are treated as non-negative integers.
-- Empty fields are counted as `0` until filled.
-- This project is intentionally simple and focused on practical field use.
+## Contributing
+
+Issues and pull requests are welcome. Please run the unit tests before opening a pull request.
 
 ## License
 
-No license file is currently included in this repository.
-Add a license if you plan to distribute or open-source the project publicly.
+[MIT](LICENSE) © Mardiansyah Gunting
