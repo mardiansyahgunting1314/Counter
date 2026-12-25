@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="list_columns">2</integer>
+    <dimen name="reading_width">560dp</dimen>
+</resources>
