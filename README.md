@@ -46,7 +46,7 @@ When custom bed values are entered, the grand total uses the custom bed list.
 - **Language**: Kotlin
 - **UI**: Android Views + Material Components
 - **Min SDK**: 21
-- **Target/Compile SDK**: 34
+- **Target/Compile SDK**: 33
 - **Build system**: Gradle (Android Gradle Plugin 7.3.1)
 
 ## Project Structure
@@ -54,7 +54,11 @@ When custom bed values are entered, the grand total uses the custom bed list.
 ```text
 app/
   src/main/
-    java/com/arboy/counter/MainActivity.kt   # App logic & calculation
+    java/com/arboy/counter/
+      MainActivity.kt          # Screen, input handling and state restore
+      PolybagCalculator.kt     # Input parsing and totals
+      BedSize.kt               # Size of one bed
+      CalculationResults.kt    # Result data classes
     res/layout/activity_main.xml              # Main screen
     res/layout/item_bed.xml                   # Custom bed item row
     res/values/                               # Strings, colors, theme
@@ -64,7 +68,7 @@ app/
 
 ### Prerequisites
 - Android Studio (latest stable recommended)
-- Android SDK 34 installed
+- Android SDK 33 installed
 - JDK 11+ (compatible with the project's Gradle/AGP setup)
 
 ### Run locally

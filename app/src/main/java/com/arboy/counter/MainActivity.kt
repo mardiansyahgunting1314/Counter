@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
         val watcher: TextWatcher
     )
 
+    private val calculator = PolybagCalculator()
     private val customBeds = mutableListOf<BedInputs>()
     private val numberFormat: NumberFormat = NumberFormat.getIntegerInstance(Locale("id", "ID"))
 
@@ -226,8 +227,8 @@ class MainActivity : AppCompatActivity() {
                 if (!presetColumns.isNullOrEmpty()) columnsInput.setText(presetColumns)
             }
             prefillFromMain -> {
-                val rows = parsePositiveInt(etRows.text?.toString())
-                val cols = parsePositiveInt(etColumns.text?.toString())
+                val rows = calculator.parsePositiveInt(etRows.text?.toString())
+                val cols = calculator.parsePositiveInt(etColumns.text?.toString())
                 if (rows > 0) rowsInput.setText(rows.toString())
                 if (cols > 0) columnsInput.setText(cols.toString())
             }
@@ -273,52 +274,48 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun recalculate() {
-        val rows = parsePositiveInt(etRows.text?.toString())
-        val columns = parsePositiveInt(etColumns.text?.toString())
-        val bedCountRaw = etBeds.text?.toString()
-        val bedCount = if (bedCountRaw.isNullOrBlank()) 1 else parsePositiveInt(bedCountRaw, 0).coerceAtLeast(0)
-
-        val perBed = rows.toLong() * columns.toLong()
-
-        var customTotal = 0L
-        var filledCustomBeds = 0
-
-        for (bed in customBeds) {
-            val bedRows = parsePositiveInt(bed.rowsInput.text?.toString())
-            val bedColumns = parsePositiveInt(bed.columnsInput.text?.toString())
-            val bedTotal = bedRows.toLong() * bedColumns.toLong()
-            bed.totalView.text = getString(R.string.bed_total_format, formatNumber(bedTotal))
-            if (bedRows > 0 && bedColumns > 0) {
-                filledCustomBeds++
+        val custom = calculator.calculateCustom(
+            customBeds.map { bed ->
+                calculator.parseBed(bed.rowsInput.text?.toString(), bed.columnsInput.text?.toString())
             }
-            customTotal += bedTotal
+        )
+        customBeds.zip(custom.bedTotals).forEach { (bed, total) ->
+            bed.totalView.text = getString(R.string.bed_total_format, formatNumber(total))
         }
 
-        if (isCustomMode) {
-            tvGrandTotal.text = formatNumber(customTotal)
-            tvPerBedLabel.text = getString(R.string.custom_total_label)
-            tvPerBedTotal.text = formatNumber(filledCustomBeds.toLong())
-            tvPerBedFormula.text = getString(R.string.filled_beds_count, filledCustomBeds, customBeds.size)
-            tvResultHint.text = when {
-                customBeds.isEmpty() -> getString(R.string.result_hint_custom_empty)
-                filledCustomBeds == 0 -> getString(R.string.result_hint_custom_unfilled)
-                else -> getString(R.string.result_hint_custom)
-            }
+        if (isCustomMode) showCustomResult(custom) else showSameSizeResult(calculateSameSize())
+    }
+
+    private fun calculateSameSize(): SameSizeResult = calculator.calculateSameSize(
+        calculator.parseBed(etRows.text?.toString(), etColumns.text?.toString()),
+        calculator.parseBedCount(etBeds.text?.toString())
+    )
+
+    private fun showCustomResult(result: CustomBedsResult) {
+        tvGrandTotal.text = formatNumber(result.grandTotal)
+        tvPerBedLabel.text = getString(R.string.custom_total_label)
+        tvPerBedTotal.text = formatNumber(result.filledBeds.toLong())
+        tvPerBedFormula.text = getString(R.string.filled_beds_count, result.filledBeds, customBeds.size)
+        tvResultHint.text = when {
+            customBeds.isEmpty() -> getString(R.string.result_hint_custom_empty)
+            result.filledBeds == 0 -> getString(R.string.result_hint_custom_unfilled)
+            else -> getString(R.string.result_hint_custom)
+        }
+    }
+
+    private fun showSameSizeResult(result: SameSizeResult) {
+        tvGrandTotal.text = formatNumber(result.grandTotal)
+        tvPerBedLabel.text = getString(R.string.total_per_bed)
+        tvPerBedTotal.text = formatNumber(result.bed.total)
+        tvPerBedFormula.text = getString(
+            R.string.summary_format,
+            formatNumber(result.bed.rows.toLong()),
+            formatNumber(result.bed.columns.toLong())
+        )
+        tvResultHint.text = if (result.bedCount > 0) {
+            getString(R.string.result_hint_same_detail, formatNumber(result.bedCount.toLong()))
         } else {
-            val grandTotal = perBed * bedCount.toLong()
-            tvGrandTotal.text = formatNumber(grandTotal)
-            tvPerBedLabel.text = getString(R.string.total_per_bed)
-            tvPerBedTotal.text = formatNumber(perBed)
-            tvPerBedFormula.text = getString(
-                R.string.summary_format,
-                formatNumber(rows.toLong()),
-                formatNumber(columns.toLong())
-            )
-            tvResultHint.text = if (bedCount > 0) {
-                getString(R.string.result_hint_same_detail, formatNumber(bedCount.toLong()))
-            } else {
-                getString(R.string.result_hint_same)
-            }
+            getString(R.string.result_hint_same)
         }
     }
 
@@ -340,16 +337,6 @@ class MainActivity : AppCompatActivity() {
         setMode(custom = false, triggerRecalc = false)
         etRows.requestFocus()
         recalculate()
-    }
-
-    private fun parsePositiveInt(value: String?, defaultValue: Int = 0): Int {
-        if (value.isNullOrBlank()) return defaultValue
-        val parsed = value.trim().toLongOrNull() ?: return defaultValue
-        return when {
-            parsed < 0 -> 0
-            parsed > Int.MAX_VALUE -> Int.MAX_VALUE
-            else -> parsed.toInt()
-        }
     }
 
     private fun formatNumber(value: Long): String = numberFormat.format(value)
