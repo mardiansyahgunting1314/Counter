@@ -32,6 +32,7 @@ class IntroActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val binding = ActivityIntroBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.languageSwitch.setUp()
 
         binding.pager.adapter = ListAdapter<Page, ItemIntroBinding>(ItemIntroBinding::inflate) { page ->
             tvIcon.text = page.icon

@@ -2,65 +2,64 @@ package com.arboy.counter
 
 import com.arboy.counter.Cell.Style
 
-/** Turns a [NurseryReport] into the sheets of the Excel file. */
-object NurseryExport {
+/** Turns a [NurseryReport] into the sheets of the Excel file. [text] looks up a string resource. */
+class NurseryExport private constructor(private val report: NurseryReport, private val text: (Int) -> String) {
 
-    fun sheets(report: NurseryReport, exportedOn: String): List<Sheet> = listOf(
-        summary(report, exportedOn), perArea(report), beds(report),
-        movements(report), perSpecies(report), perMonth(report)
-    )
-
-    fun typeLabel(type: MovementType) = when (type) {
-        MovementType.OUT -> "Keluar"
-        MovementType.IN -> "Masuk"
-        MovementType.DEAD -> "Mati/rusak"
+    companion object {
+        fun sheets(report: NurseryReport, exportedOn: String, text: (Int) -> String): List<Sheet> =
+            with(NurseryExport(report, text)) {
+                listOf(summary(exportedOn), perArea(), beds(), movements(), perSpecies(), perMonth())
+            }
     }
 
-    private fun summary(report: NurseryReport, exportedOn: String): Sheet {
+    private fun summary(exportedOn: String): Sheet {
         val stock = report.total
-        fun line(label: String, value: Long) = listOf(Cell.Text(label), Cell.Number(value))
+        fun line(label: Int, value: Long) = listOf(Cell.Text(text(label)), Cell.Number(value))
         return Sheet(
-            "Ringkasan", listOf(28, 18),
+            text(R.string.sheet_summary), listOf(28, 18),
             listOf(
-                listOf(Cell.Text("Laporan Bibit Nursery", Style.TITLE)),
-                listOf(Cell.Text("Tanggal ekspor"), Cell.Date(exportedOn)),
+                listOf(Cell.Text(text(R.string.excel_title), Style.TITLE)),
+                listOf(Cell.Text(text(R.string.excel_date)), Cell.Date(exportedOn)),
                 emptyList(),
-                header("Keterangan", "Jumlah"),
-                line("Jumlah area", report.perArea.size.toLong()),
-                line("Jumlah bedengan", report.perArea.sumOf { it.area.bedCount }),
-                line("Stok awal", stock.initial),
-                line("Bibit masuk", stock.incoming),
-                line("Bibit keluar", stock.outgoing),
-                line("Bibit mati/rusak", stock.dead),
-                listOf(Cell.Text("Sisa bibit", Style.TOTAL_TEXT), Cell.Number(stock.remaining, Style.TOTAL_NUMBER)),
-                listOf(Cell.Text("Tingkat hidup"), rate(stock)),
+                header(R.string.excel_item, R.string.excel_quantity),
+                line(R.string.excel_area_count, report.perArea.size.toLong()),
+                line(R.string.label_beds, report.perArea.sumOf { it.area.bedCount }),
+                line(R.string.excel_initial, stock.initial),
+                line(R.string.excel_in, stock.incoming),
+                line(R.string.excel_out, stock.outgoing),
+                line(R.string.excel_dead, stock.dead),
+                listOf(Cell.Text(text(R.string.excel_remaining), Style.TOTAL_TEXT), Cell.Number(stock.remaining, Style.TOTAL_NUMBER)),
+                listOf(Cell.Text(text(R.string.excel_survival)), rate(stock)),
                 emptyList(),
-                listOf(Cell.Text("Dibuat dengan Polybag Counter oleh Mardiansyah Gunting"))
+                listOf(Cell.Text(text(R.string.excel_footer)))
             )
         )
     }
 
-    private fun perArea(report: NurseryReport) = Sheet(
-        "Per Area", listOf(24, 20, 12, 14, 12, 12, 12, 14, 14, 30),
+    private fun perArea() = Sheet(
+        text(R.string.sheet_areas), listOf(24, 20, 12, 16, 14, 14, 18, 16, 14, 30),
         listOf(
             header(
-                "Area", "Jenis bibit", "Bedengan", "Stok awal", "Masuk", "Keluar",
-                "Mati/rusak", "Sisa bibit", "Tingkat hidup", "Catatan"
+                R.string.label_area, R.string.label_species, R.string.sheet_beds, R.string.excel_initial,
+                R.string.excel_in, R.string.excel_out, R.string.excel_dead, R.string.excel_remaining, R.string.excel_survival, R.string.excel_note
             )
         ) + report.perArea.map { (area, stock) ->
             listOf(Cell.Text(area.name), Cell.Text(area.species), Cell.Number(area.bedCount)) +
                 stockCells(stock) + rate(stock) + Cell.Text(area.note)
         } + listOf(
-            listOf(total("Total"), total(""), Cell.Number(report.perArea.sumOf { it.area.bedCount }, Style.TOTAL_NUMBER)) +
+            listOf(total(text(R.string.excel_total)), total(""), Cell.Number(report.perArea.sumOf { it.area.bedCount }, Style.TOTAL_NUMBER)) +
                 stockCells(report.total, Style.TOTAL_NUMBER)
         ),
         headerRow = 0
     )
 
-    private fun beds(report: NurseryReport) = Sheet(
-        "Bedengan", listOf(24, 20, 14, 18, 18, 16, 14),
+    private fun beds() = Sheet(
+        text(R.string.sheet_beds), listOf(24, 20, 14, 18, 18, 16, 14),
         listOf(
-            header("Area", "Jenis bibit", "Jumlah baris", "Polybag per baris", "Total per bedengan", "Jumlah bedengan", "Total")
+            header(
+                R.string.label_area, R.string.label_species, R.string.label_rows, R.string.label_columns,
+                R.string.excel_bed_total, R.string.label_beds, R.string.excel_total
+            )
         ) + report.perArea.flatMap { (area, _) ->
             area.groups.map { group ->
                 listOf(
@@ -72,15 +71,20 @@ object NurseryExport {
         headerRow = 0
     )
 
-    private fun movements(report: NurseryReport): Sheet {
+    private fun movements(): Sheet {
         val areas = report.perArea.associate { it.area.id to it.area }
         return Sheet(
-            "Catatan Bibit", listOf(14, 14, 24, 20, 12, 28, 36),
-            listOf(header("Tanggal", "Jenis catatan", "Area", "Jenis bibit", "Jumlah", "Tujuan/asal/penyebab", "Catatan")) +
+            text(R.string.sheet_movements), listOf(14, 14, 24, 20, 12, 28, 36),
+            listOf(
+                header(
+                    R.string.label_date, R.string.excel_type, R.string.label_area, R.string.label_species,
+                    R.string.excel_quantity, R.string.excel_party, R.string.excel_note
+                )
+            ) +
                 report.movements.map { movement ->
                     val area = areas[movement.areaId]
                     listOf(
-                        Cell.Date(movement.date), Cell.Text(typeLabel(movement.type)),
+                        Cell.Date(movement.date), Cell.Text(text(movement.type.label)),
                         Cell.Text(area?.name.orEmpty()), Cell.Text(area?.species.orEmpty()),
                         Cell.Number(movement.quantity), Cell.Text(movement.party), Cell.Text(movement.note)
                     )
@@ -89,20 +93,23 @@ object NurseryExport {
         )
     }
 
-    private fun perSpecies(report: NurseryReport) = Sheet(
-        "Per Jenis", listOf(24, 14, 14, 12, 12, 12, 14, 14),
+    private fun perSpecies() = Sheet(
+        text(R.string.sheet_species), listOf(24, 16, 14, 14, 14, 18, 16, 14),
         listOf(
-            header("Jenis bibit", "Jumlah area", "Stok awal", "Masuk", "Keluar", "Mati/rusak", "Sisa bibit", "Tingkat hidup")
+            header(
+                R.string.label_species, R.string.excel_area_count, R.string.excel_initial, R.string.excel_in,
+                R.string.excel_out, R.string.excel_dead, R.string.excel_remaining, R.string.excel_survival
+            )
         ) + report.perSpecies.map { item ->
-            listOf(Cell.Text(item.species.ifEmpty { "Tanpa jenis" }), Cell.Number(item.areaCount)) +
+            listOf(Cell.Text(item.species.ifEmpty { text(R.string.species_unknown) }), Cell.Number(item.areaCount)) +
                 stockCells(item.stock) + rate(item.stock)
         },
         headerRow = 0
     )
 
-    private fun perMonth(report: NurseryReport) = Sheet(
-        "Per Bulan", listOf(14, 12, 12, 14),
-        listOf(header("Bulan", "Masuk", "Keluar", "Mati/rusak")) + report.perMonth.map { (month, stock) ->
+    private fun perMonth() = Sheet(
+        text(R.string.sheet_months), listOf(14, 16, 16, 18),
+        listOf(header(R.string.column_month, R.string.excel_in, R.string.excel_out, R.string.excel_dead)) + report.perMonth.map { (month, stock) ->
             listOf(
                 Cell.Text(month), Cell.Number(stock.incoming), Cell.Number(stock.outgoing), Cell.Number(stock.dead)
             )
@@ -110,7 +117,7 @@ object NurseryExport {
         headerRow = 0
     )
 
-    private fun header(vararg labels: String): List<Cell> = labels.map { Cell.Text(it, Style.HEADER) }
+    private fun header(vararg labels: Int): List<Cell> = labels.map { Cell.Text(text(it), Style.HEADER) }
 
     private fun total(label: String): Cell = Cell.Text(label, Style.TOTAL_TEXT)
 

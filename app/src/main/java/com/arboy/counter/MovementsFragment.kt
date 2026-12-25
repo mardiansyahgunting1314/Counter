@@ -17,6 +17,7 @@ class MovementsFragment : NurseryFragment(R.layout.fragment_list) {
         const val KEY_FILTER = "filter"
     }
 
+    private val formats by lazy { Formats.of(requireContext()) }
     private val adapter = ListAdapter<Row, ItemMovementBinding>(ItemMovementBinding::inflate) { bindMovement(this, it) }
     private var filter: MovementType? = null
 
@@ -68,8 +69,8 @@ class MovementsFragment : NurseryFragment(R.layout.fragment_list) {
         adapter.submit(rows)
         tvEmpty.isVisible = rows.isEmpty()
         tvSummary.text = getString(
-            R.string.movements_summary, Formats.number(report.total.outgoing),
-            Formats.number(report.total.incoming), Formats.number(report.total.dead)
+            R.string.movements_summary, formats.number(report.total.outgoing),
+            formats.number(report.total.incoming), formats.number(report.total.dead)
         )
     }
 
@@ -77,11 +78,11 @@ class MovementsFragment : NurseryFragment(R.layout.fragment_list) {
         val movement = row.movement
         val incoming = movement.type == MovementType.IN
         tvType.text = getString(movement.type.label)
-        tvQuantity.text = (if (incoming) "+" else "−") + Formats.number(movement.quantity)
+        tvQuantity.text = (if (incoming) "+" else "−") + formats.number(movement.quantity)
         tvQuantity.setTextColor(
             ContextCompat.getColor(root.context, if (movement.type == MovementType.DEAD) R.color.danger_text else R.color.green_800)
         )
-        tvMeta.text = listOf(Formats.displayDate(movement.date), row.areaName).joinToString(" · ")
+        tvMeta.text = listOf(formats.date(movement.date), row.areaName).joinToString(" · ")
         tvNote.text = listOf(movement.party, movement.note).filter { it.isNotEmpty() }.joinToString("\n")
         tvNote.isVisible = tvNote.text.isNotEmpty()
         root.setOnClickListener { MovementDialog.show(childFragmentManager, movementId = movement.id) }

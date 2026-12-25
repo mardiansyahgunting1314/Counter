@@ -3,6 +3,7 @@ package com.arboy.counter
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.Locale
 import java.util.zip.ZipInputStream
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
@@ -19,7 +20,7 @@ class NurseryExportTest {
     @Test
     fun writesWellFormedXmlForEverySheet() {
         val bytes = ByteArrayOutputStream().also {
-            XlsxWriter.write(NurseryExport.sheets(report, "2026-12-25"), it)
+            XlsxWriter.write(NurseryExport.sheets(report, "2026-12-25") { "text $it" }, it)
         }.toByteArray()
         File("build/test-export.xlsx").apply { parentFile?.mkdirs() }.writeBytes(bytes)
 
@@ -33,6 +34,17 @@ class NurseryExportTest {
         }
         assertEquals(6, names.count { it.startsWith("xl/worksheets/") })
         assertTrue("[Content_Types].xml" in names)
+    }
+
+    @Test
+    fun formatsNumbersAndDatesPerLanguage() {
+        val indonesian = Formats(Locale.forLanguageTag("id"))
+        val english = Formats(Locale.forLanguageTag("en"))
+        assertEquals("4.295", indonesian.number(4295))
+        assertEquals("4,295", english.number(4295))
+        assertEquals("99,2%", indonesian.percent(0.992))
+        assertEquals("99.2%", english.percent(0.992))
+        assertEquals("25 Dec 2026", english.date("2026-12-25"))
     }
 
     @Test

@@ -10,6 +10,7 @@ import com.arboy.counter.databinding.ItemAreaBinding
 /** All areas with their remaining stock. */
 class AreasFragment : NurseryFragment(R.layout.fragment_list) {
 
+    private val formats by lazy { Formats.of(requireContext()) }
     private val adapter = ListAdapter<AreaStock, ItemAreaBinding>(ItemAreaBinding::inflate) { bindArea(this, it) }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -28,7 +29,7 @@ class AreasFragment : NurseryFragment(R.layout.fragment_list) {
         tvEmpty.isVisible = report.perArea.isEmpty()
         tvSummary.text = getString(
             R.string.areas_summary,
-            Formats.number(report.perArea.size.toLong()), Formats.number(report.total.remaining)
+            formats.number(report.perArea.size.toLong()), formats.number(report.total.remaining)
         )
     }
 
@@ -37,13 +38,13 @@ class AreasFragment : NurseryFragment(R.layout.fragment_list) {
         tvName.text = area.name
         tvSpecies.text = getString(
             R.string.area_beds,
-            area.species.ifEmpty { getString(R.string.species_unknown) }, Formats.number(area.bedCount)
+            area.species.ifEmpty { getString(R.string.species_unknown) }, formats.number(area.bedCount)
         )
-        tvRemaining.text = getString(R.string.area_remaining, Formats.number(stock.remaining))
+        tvRemaining.text = getString(R.string.area_remaining, formats.number(stock.remaining))
         tvDetail.text = getString(
             R.string.area_detail,
-            Formats.number(stock.initial), Formats.number(stock.incoming),
-            Formats.number(stock.outgoing), Formats.number(stock.dead)
+            formats.number(stock.initial), formats.number(stock.incoming),
+            formats.number(stock.outgoing), formats.number(stock.dead)
         )
         root.setOnClickListener { startActivity(AreaEditorActivity.editArea(requireContext(), area.id)) }
         btnRecord.setOnClickListener { MovementDialog.show(childFragmentManager, areaId = area.id) }

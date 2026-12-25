@@ -29,6 +29,7 @@ class MovementDialog : DialogFragment() {
         }
     }
 
+    private val formats by lazy { Formats.of(requireContext()) }
     private val store by lazy { NurseryStore.get(requireContext()) }
     private lateinit var binding: DialogMovementBinding
     private lateinit var areas: List<Area>
@@ -97,7 +98,7 @@ class MovementDialog : DialogFragment() {
             areaId = areas[position].id
             updateTypeAndStock()
         }
-        etDate.setText(Formats.displayDate(date))
+        etDate.setText(formats.date(date))
         etDate.setOnClickListener { pickDate() }
         etQuantity.doAfterTextChanged { tilQuantity.error = null }
         toggleType.addOnButtonCheckedListener { _, _, checked -> if (checked) updateTypeAndStock() }
@@ -113,7 +114,7 @@ class MovementDialog : DialogFragment() {
         )
         tilArea.error = null
         tilQuantity.error = null
-        tilQuantity.helperText = if (areaId == 0L) null else getString(R.string.stock_available, Formats.number(available()))
+        tilQuantity.helperText = if (areaId == 0L) null else getString(R.string.stock_available, formats.number(available()))
     }
 
     /** Stock of the area as if the movement being edited did not exist. */
@@ -132,7 +133,7 @@ class MovementDialog : DialogFragment() {
             requireContext(),
             { _, year, month, day ->
                 date = Formats.isoDate(year, month, day)
-                binding.etDate.setText(Formats.displayDate(date))
+                binding.etDate.setText(formats.date(date))
             },
             current.get(Calendar.YEAR), current.get(Calendar.MONTH), current.get(Calendar.DAY_OF_MONTH)
         ).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
