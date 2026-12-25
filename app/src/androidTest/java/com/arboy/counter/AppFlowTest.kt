@@ -22,6 +22,7 @@ import androidx.test.runner.lifecycle.Stage
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.navigation.NavigationBarView
 import java.io.File
+import java.util.zip.ZipFile
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,6 +43,7 @@ class AppFlowTest {
     private val shots: String? = InstrumentationRegistry.getArguments().getString("shots")
     private val store = NurseryStore.get(context)
     private var ownsData = false
+    private var language = ""
 
     @Before
     fun requireEmptyApp() {
@@ -52,15 +54,25 @@ class AppFlowTest {
 
     @After
     fun cleanUp() {
-        if (ownsData) store.areas().forEach { store.deleteArea(it.id) }
+        if (!ownsData) return
+        store.areas().forEach { store.deleteArea(it.id) }
+        current()?.let { activity -> instrumentation.runOnMainSync { activity.finishAffinity() } }
     }
 
     @Test
-    fun countsRecordsAndExports() {
+    fun walksThroughInIndonesian() = walkThrough(R.id.btnIndonesian, "id", "1.000", "4.295", "Ringkasan")
+
+    @Test
+    fun walksThroughInEnglish() = walkThrough(R.id.btnEnglish, "en", "1,000", "4,295", "Summary")
+
+    private fun walkThrough(languageButton: Int, tag: String, thousand: String, remaining: String, firstSheet: String) {
+        language = tag
         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
         await<IntroActivity>()
-        waitUntil { text(R.id.tvPosition) == "1 dari 4" }
+        click(languageButton)
+        waitUntil { current() is IntroActivity && string(R.string.language_tag) == tag }
+        waitUntil { text(R.id.tvPosition) == string(R.string.intro_position, 1, 4) }
         shot("intro")
         click(R.id.btnSkip)
 
@@ -69,7 +81,7 @@ class AppFlowTest {
         type(R.id.etRows, "10")
         type(R.id.etColumns, "25")
         type(R.id.etBeds, "4")
-        assertEquals("1.000", text(R.id.tvGrandTotal))
+        assertEquals(thousand, text(R.id.tvGrandTotal))
         shot("calculator")
         ui { it.findViewById<MaterialButtonToggleGroup>(R.id.toggleMode).check(R.id.btnModeCustom) }
         click(R.id.btnAddBed)
@@ -86,7 +98,7 @@ class AppFlowTest {
         await<AreaEditorActivity>()
         type(R.id.etName, "Blok A")
         type(R.id.etSpecies, "Sengon")
-        assertEquals("290 polybag", text(R.id.tvTotal))
+        assertEquals(string(R.string.bed_total_format, "290"), text(R.id.tvTotal))
         shot("editor")
         click(R.id.btnSave)
         await<MainActivity>()
@@ -113,23 +125,25 @@ class AppFlowTest {
         store.save(Movement(0, blokB.id, MovementType.IN, 200, Formats.today(), "Nursery pusat", ""))
 
         open(R.id.nav_areas)
-        assertEquals("3 area · sisa 4.295 bibit", visibleText(R.id.tvSummary))
+        assertEquals(string(R.string.areas_summary, "3", remaining), visibleText(R.id.tvSummary))
         shot("areas")
         open(R.id.nav_movements)
         shot("movements")
         open(R.id.nav_report)
-        assertEquals("4.295", visibleText(R.id.tvRemaining))
+        assertEquals(remaining, visibleText(R.id.tvRemaining))
         shot("report")
 
         // Sharing writes the Excel file and opens the system share sheet.
-        val file = File(context.cacheDir, "exports/laporan-nursery-${Formats.today()}.xlsx")
+        val file = File(context.cacheDir, "exports/" + string(R.string.export_file_name, Formats.today()))
         file.delete()
         click(R.id.btnShare)
         waitUntil { file.length() > 0 && current() == null }
         shot("share")
+        assertTrue(ZipFile(file).use { zip ->
+            zip.getInputStream(zip.getEntry("xl/workbook.xml")).reader().readText().contains("name=\"$firstSheet\"")
+        })
         file.copyTo(File(context.getExternalFilesDir(null), file.name), overwrite = true)
-        instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-        await<MainActivity>()
+        closeShareSheet()
 
         ui { it.startActivity(Intent(it, AboutActivity::class.java)) }
         await<AboutActivity>()
@@ -137,6 +151,19 @@ class AppFlowTest {
         ui { it.finish() }
         await<MainActivity>()
         ui { it.finish() }
+    }
+
+    /** A slow device ignores a back press while the sheet is still opening, so try again. */
+    private fun closeShareSheet() {
+        repeat(5) {
+            instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+            val end = SystemClock.uptimeMillis() + 4_000
+            while (SystemClock.uptimeMillis() < end) {
+                if (current() is MainActivity) return
+                SystemClock.sleep(50)
+            }
+        }
+        error("The share sheet stays open")
     }
 
     private fun bed(activity: Activity, index: Int): View =
@@ -169,6 +196,12 @@ class AppFlowTest {
     private fun type(id: Int, value: String) = ui { typeInto(it.findViewById(id), value) }
 
     private fun typeInto(field: EditText, value: String) = field.setText(value)
+
+    private fun string(id: Int, vararg values: Any): String {
+        var value = ""
+        ui { value = it.getString(id, *values) }
+        return value
+    }
 
     private fun click(id: Int) = ui { visible(it, id).performClick() }
 
@@ -228,7 +261,7 @@ class AppFlowTest {
         instrumentation.waitForIdleSync()
         SystemClock.sleep(900) // Let animations finish.
         val bitmap = instrumentation.uiAutomation.takeScreenshot() ?: return
-        File(context.getExternalFilesDir(null), "$shots-$name.png").outputStream().use {
+        File(context.getExternalFilesDir(null), "$shots-$language-$name.png").outputStream().use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }

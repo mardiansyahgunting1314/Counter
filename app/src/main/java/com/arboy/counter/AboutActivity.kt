@@ -18,6 +18,7 @@ class AboutActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.languageSwitch.setUp()
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.tvVersion.text = getString(R.string.version, BuildConfig.VERSION_NAME)
         binding.btnIntro.setOnClickListener { startActivity(Intent(this, IntroActivity::class.java)) }

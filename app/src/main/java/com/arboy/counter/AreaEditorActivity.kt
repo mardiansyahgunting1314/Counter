@@ -32,6 +32,7 @@ class AreaEditorActivity : AppCompatActivity() {
             Intent(context, AreaEditorActivity::class.java).putExtra(EXTRA_ID, id)
     }
 
+    private val formats by lazy { Formats.of(this) }
     private val store by lazy { NurseryStore.get(this) }
     private val calculator = PolybagCalculator()
     private val groupViews = mutableListOf<ItemBedGroupBinding>()
@@ -132,7 +133,7 @@ class AreaEditorActivity : AppCompatActivity() {
         tvTotal.text = polybags(groupViews.sumOf { parse(it).total })
     }
 
-    private fun polybags(value: Long) = getString(R.string.bed_total_format, Formats.number(value))
+    private fun polybags(value: Long) = getString(R.string.bed_total_format, formats.number(value))
 
     private fun groupValues() = groupViews.flatMap { group ->
         listOf(group.etGroupRows, group.etGroupColumns, group.etGroupBeds).map { it.text?.toString().orEmpty() }

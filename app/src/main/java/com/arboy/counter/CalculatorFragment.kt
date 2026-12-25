@@ -36,6 +36,7 @@ class CalculatorFragment : Fragment(R.layout.fragment_calculator) {
         val watcher: TextWatcher
     )
 
+    private val formats by lazy { Formats.of(requireContext()) }
     private val calculator = PolybagCalculator()
     private val customBeds = mutableListOf<BedInputs>()
 
@@ -357,5 +358,5 @@ class CalculatorFragment : Fragment(R.layout.fragment_calculator) {
         }
     }
 
-    private fun formatNumber(value: Long): String = Formats.number(value)
+    private fun formatNumber(value: Long): String = formats.number(value)
 }

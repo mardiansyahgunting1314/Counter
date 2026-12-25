@@ -1,6 +1,6 @@
 # Polybag Counter
 
-An open source Android app for nurseries. It counts polybag seedlings per area, records the seedlings that leave, arrive or die, and exports everything to Excel. It works offline on phones and tablets. The app itself is in Indonesian.
+An open source Android app for nurseries. It counts polybag seedlings per area, records the seedlings that leave, arrive or die, and exports everything to Excel. It works offline on phones and tablets, in Indonesian and English.
 
 Made by **Mardiansyah Gunting**.
 
@@ -8,20 +8,21 @@ Made by **Mardiansyah Gunting**.
 
 ![Calculator, areas and records on a phone](docs/phone.png)
 
-![Areas on a tablet](docs/tablet.png)
+![Report on a tablet](docs/tablet.png)
 
 ## Features
 
 | Screen | What it does |
 |---|---|
-| **Hitung** | Quick calculator for beds of the same size or of different sizes. The result can be saved as an area. |
-| **Area** | Each area has a name, a species, a note and its beds. The app shows how many seedlings remain in it. |
-| **Catatan** | Records seedlings that went out (*Keluar*), came in (*Masuk*) or died (*Mati*), with date, destination, origin or cause, and a note. |
-| **Laporan** | Totals per area, species and month, the survival rate, and the Excel export. |
+| **Count** (*Hitung*) | Quick calculator for beds of the same size or of different sizes. The result can be saved as an area. |
+| **Areas** (*Area*) | Each area has a name, a species, a note and its beds. The app shows how many seedlings remain in it. |
+| **Records** (*Catatan*) | Records seedlings that went out, came in or died, with date, destination, origin or cause, and a note. |
+| **Report** (*Laporan*) | Totals per area, species and month, the survival rate, and the Excel export. |
 
 - **Stock check**: a record cannot take out more seedlings than the area has.
 - **Tablet layout**: a side navigation rail, two-pane screens, and lists in two or three columns.
-- **Introduction**: a short guide on first launch. Open it again from *Tentang aplikasi*.
+- **Two languages**: Indonesian and English, for the app and the Excel file. The app follows the language of the device until you choose one in the introduction or on the About screen.
+- **Introduction**: a short guide on first launch. Open it again from the About screen.
 - **Offline**: the app does not ask for internet permission. Data stays on the device, apart from Android's own backup if it is turned on.
 
 ## How the numbers work
@@ -34,16 +35,16 @@ Survival rate = 1 − dead ÷ (initial stock + in)
 
 ## Excel export
 
-In **Laporan**, choose *Simpan file Excel* to save the file or *Bagikan file Excel* to send it. The `.xlsx` file has six sheets:
+In **Report**, save the file or share it. The `.xlsx` file uses the language of the app and has six sheets:
 
 | Sheet | Contents |
 |---|---|
-| Ringkasan | Nursery totals |
-| Per Area | Stock of each area, with a total row |
-| Bedengan | Every bed size in every area |
-| Catatan Bibit | Every record |
-| Per Jenis | Totals per species |
-| Per Bulan | In, out and dead per month |
+| Summary | Nursery totals |
+| By Area | Stock of each area, with a total row |
+| Beds | Every bed size in every area |
+| Seedling Records | Every record |
+| By Species | Totals per species |
+| By Month | In, out and dead per month |
 
 ## Install
 
@@ -73,17 +74,19 @@ The APK is written to `app/build/outputs/apk/release/`. Release builds are signe
 ```text
 app/src/main/java/com/arboy/counter/
   MainActivity.kt          Navigation between the four screens
-  CalculatorFragment.kt    Hitung
-  AreasFragment.kt         Area
+  CalculatorFragment.kt    Count
+  AreasFragment.kt         Areas
   AreaEditorActivity.kt    Form for one area
-  MovementsFragment.kt     Catatan
+  MovementsFragment.kt     Records
   MovementDialog.kt        Form for one record
-  ReportFragment.kt        Laporan and export
+  ReportFragment.kt        Report and export
   NurseryStore.kt          SQLite database and stock checks
   NurseryReport.kt         Totals per area, species and month
   NurseryExport.kt         Contents of the Excel sheets
+  LanguageSwitch.kt        Choice between Indonesian and English
   XlsxWriter.kt            Writes the .xlsx file
 app/src/main/res/
+  values/, values-in/      English and Indonesian texts
   layout/                  Phone layouts and shared parts
   layout-sw600dp/          Tablet navigation
   layout-w720dp/           Two-pane screens

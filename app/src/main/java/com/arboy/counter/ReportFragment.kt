@@ -26,6 +26,8 @@ class ReportFragment : NurseryFragment(R.layout.fragment_report) {
         const val XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     }
 
+    private val formats by lazy { Formats.of(requireContext()) }
+
     private val createDocument =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             result.data?.data?.let(::saveTo)
@@ -40,10 +42,10 @@ class ReportFragment : NurseryFragment(R.layout.fragment_report) {
     override fun show(report: NurseryReport) {
         val stock = report.total
         val view = requireView()
-        view.findViewById<TextView>(R.id.tvRemaining).text = Formats.number(stock.remaining)
+        view.findViewById<TextView>(R.id.tvRemaining).text = formats.number(stock.remaining)
         view.findViewById<TextView>(R.id.tvBreakdown).text = getString(
-            R.string.report_breakdown, Formats.number(stock.initial), Formats.number(stock.incoming),
-            Formats.number(stock.outgoing), Formats.number(stock.dead), Formats.percent(stock.survivalRate)
+            R.string.report_breakdown, formats.number(stock.initial), formats.number(stock.incoming),
+            formats.number(stock.outgoing), formats.number(stock.dead), formats.percent(stock.survivalRate)
         )
         val columns = listOf(R.string.column_remaining, R.string.column_initial, R.string.type_in, R.string.type_out, R.string.type_dead)
         fill(R.id.tableAreas, listOf(R.string.label_area) + columns, report.perArea.map { listOf(it.area.name) + cells(it.stock) })
@@ -59,7 +61,7 @@ class ReportFragment : NurseryFragment(R.layout.fragment_report) {
 
     /** The remaining stock comes first, so it is visible without scrolling on a phone. */
     private fun cells(stock: Stock) =
-        listOf(stock.remaining, stock.initial, stock.incoming, stock.outgoing, stock.dead).map(Formats::number)
+        listOf(stock.remaining, stock.initial, stock.incoming, stock.outgoing, stock.dead).map(formats::number)
 
     private fun fill(tableId: Int, header: List<Int>, rows: List<List<String>>) {
         val table = requireView().findViewById<TableLayout>(tableId)
@@ -89,7 +91,7 @@ class ReportFragment : NurseryFragment(R.layout.fragment_report) {
     private fun ifNotEmpty(action: () -> Unit) =
         if (store.areas().isEmpty()) message(R.string.export_empty) else action()
 
-    private fun fileName() = "laporan-nursery-${Formats.today()}.xlsx"
+    private fun fileName() = getString(R.string.export_file_name, Formats.today())
 
     private fun chooseLocation() {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
@@ -126,7 +128,7 @@ class ReportFragment : NurseryFragment(R.layout.fragment_report) {
 
     /** Writes off the main thread, because the target can be a slow cloud folder. */
     private fun export(open: () -> OutputStream, onDone: () -> Unit) {
-        val sheets = NurseryExport.sheets(store.report(), Formats.today())
+        val sheets = NurseryExport.sheets(store.report(), Formats.today(), ::getString)
         val activity = requireActivity()
         thread {
             val saved = try {
